@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rifary - Generador Profesional de Talonarios y Rifas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Dynamic page style injected by JS -->
+    <style id="dynamic-page-style">
+        @page {
+            size: letter portrait;
+            margin: 8mm;
+        }
+    </style>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body class="h-full flex flex-col font-sans selection:bg-brand-500 selection:text-white">
+    <!-- UI HEADER -->
+    <header class="no-print border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 md:py-0 min-h-16 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-bold">
+                    <i data-lucide="ticket" class="w-6 h-6 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white tracking-tight">Rifary</h1>
+                    <p class="text-xs text-slate-400">Generador Alto Volumen con Control Exacto de Papel</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 md:space-x-3">
+                <button onclick="createNewTalonario()"
+                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3.5 py-2 rounded-xl flex items-center space-x-2 border border-slate-700 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Nuevo Talonario</span>
+                </button>
+                <button onclick="openProjectsModal()"
+                    class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3.5 py-2 rounded-xl flex items-center space-x-2 border border-slate-700 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                    <i data-lucide="folder-heart" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Mis Talonarios</span>
+                    <span id="saved-count-badge"
+                        class="bg-emerald-500/20 text-emerald-400 text-[11px] font-bold px-1.5 py-0.5 rounded-full border border-emerald-500/30">0</span>
+                </button>
+                <button onclick="printTalonario()"
+                    class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-semibold px-4 py-2 rounded-xl flex items-center space-x-2 shadow-lg shadow-emerald-500/20 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Imprimir Todo el Talonario</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP LAYOUT -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <!-- CONTROLS SIDEBAR -->
+        <aside class="no-print w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/50 flex flex-col overflow-y-auto shrink-0 max-h-[45vh] lg:max-h-none">
+            <div class="p-5 space-y-6">
+                <!-- BOTÓN HORIZONTAL DE GUARDADO RÁPIDO EN LA PARTE SUPERIOR -->
+                <div class="space-y-1.5">
+                    <button type="button" onclick="saveCurrentProject()"
+                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-extrabold py-3 px-4 rounded-2xl shadow-lg shadow-emerald-500/15 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center space-x-2 border border-emerald-400/30">
+                        <i data-lucide="folder-plus" class="w-5 h-5 stroke-[2.5]"></i>
+                        <span>Guardar Talonario Actual</span>
+                    </button>
+                    <div class="flex items-center justify-between px-1 text-[10px] text-slate-400">
+                        <span class="flex items-center"><i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400 mr-1"></i> Auto-guardado en navegador</span>
+                        <span class="text-slate-500 font-mono">Listo</span>
+                    </div>
+                </div>
+
+                <!-- ACCORDION 1: INFORMACIÓN DE LA RIFA -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div
+                        class="flex items-center space-x-2 text-emerald-400 font-semibold text-sm border-b border-slate-800 pb-2.5">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <span>1. Datos de la Rifa</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Nombre / Motivo de la Rifa</label>
+                        <input type="text" id="input-title" value="Gran Rifa Pro-Acólitos"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Subtítulo o Detalle</label>
+                        <input type="text" id="input-subtitle" value="¡Gran Sorteo de una Nueva Cacerola!"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Precio por Ticket</label>
+                            <input type="text" id="input-price" value="$0.50"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Fecha o Rango del
+                                Sorteo</label>
+                            <div class="space-y-1.5">
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                    <input type="date" id="input-date" value="2026-07-04"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer [color-scheme:dark]">
+                                </div>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-500">
+                                        <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                    <input type="date" id="input-date-end" value="2026-07-05"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer [color-scheme:dark]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACCORDION 2: FORMATO DE PAPEL Y TAMAÑO -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div
+                        class="flex items-center space-x-2 text-emerald-400 font-semibold text-sm border-b border-slate-800 pb-2.5">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>2. Formato de Papel y Escala</span>
+                    </div>
+
+                    <!-- ESTILO DE BOLETO -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Geometría y Estilo del
+                            Boleto</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setTicketStyle('rectangular')" id="style-rectangular-btn"
+                                class="style-btn flex items-center space-x-2.5 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-950/20 text-left transition-all">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+                                    <i data-lucide="layout-list" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-xs font-bold text-white block">Rectangular</span>
+                                    <span class="text-[9px] text-slate-400 block truncate">2 col • Con talón lat.</span>
+                                </div>
+                            </button>
+                            <button type="button" onclick="setTicketStyle('square')" id="style-square-btn"
+                                class="style-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 text-left transition-all">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-slate-400">
+                                    <i data-lucide="grid" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-xs font-bold text-white block">Cuadrado</span>
+                                    <span class="text-[9px] text-slate-400 block truncate">3-4 col • Compacto</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAMAÑO DE PAPEL -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tamaño de Hoja para
+                            Impresión</label>
+                        <select id="input-paper-size" onchange="setPaperSize(this.value)"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-500 transition-colors">
+                            <option value="letter" selected>Carta / Letter (215.9 x 279.4 mm)</option>
+                            <option value="a4">A4 (210 x 297 mm)</option>
+                            <option value="legal">Oficio / Legal (215.9 x 355.6 mm)</option>
+                        </select>
+                    </div>
+
+                    <!-- ESCALA DE TICKET -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Escala y Boletos por Hoja</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setTicketSize('compact')" id="size-compact-btn"
+                                class="size-btn flex flex-col items-center justify-center p-2 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 text-left transition-all">
+                                <span class="text-xs font-bold text-white">Económico</span>
+                                <span id="label-compact-qty" class="text-[10px] text-emerald-400 font-semibold">12 por
+                                    hoja</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5 text-center">Alto volumen</span>
+                            </button>
+                            <button type="button" onclick="setTicketSize('normal')" id="size-normal-btn"
+                                class="size-btn flex flex-col items-center justify-center p-2 rounded-xl border-2 border-emerald-500 bg-emerald-950/20 text-left transition-all">
+                                <span class="text-xs font-bold text-white">Estándar</span>
+                                <span id="label-normal-qty" class="text-[10px] text-emerald-400 font-semibold">10 por
+                                    hoja</span>
+                                <span class="text-[9px] text-slate-400 mt-0.5 text-center">Recomendado</span>
+                            </button>
+                            <button type="button" onclick="setTicketSize('large')" id="size-large-btn"
+                                class="size-btn flex flex-col items-center justify-center p-2 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 text-left transition-all">
+                                <span class="text-xs font-bold text-white">Grande</span>
+                                <span id="label-large-qty" class="text-[10px] text-emerald-400 font-semibold">6 por
+                                    hoja</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5 text-center">Espacioso</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="size-description"
+                        class="text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex items-start space-x-2">
+                        <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                        <span id="size-desc-text">Estándar en Carta: 2 columnas x 5 filas (10 boletos por hoja). Ajuste
+                            de altura estricto para evitar cortes entre páginas.</span>
+                    </div>
+                </div>
+
+                <!-- ACCORDION 3: NUMERACIÓN CORRELATIVA -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div
+                        class="flex items-center space-x-2 text-emerald-400 font-semibold text-sm border-b border-slate-800 pb-2.5">
+                        <i data-lucide="hash" class="w-4 h-4"></i>
+                        <span>3. Numeración Correlativa</span>
+                    </div>
+
+                    <!-- SELECTOR DE MODO DE CÁLCULO -->
+                    <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 grid grid-cols-2 gap-1 text-xs font-medium">
+                        <button type="button" id="mode-qty-btn" onclick="setNumMode('qty')"
+                            class="py-1.5 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold flex items-center justify-center space-x-1.5 shadow-sm transition-all">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Por Cantidad</span>
+                        </button>
+                        <button type="button" id="mode-range-btn" onclick="setNumMode('range')"
+                            class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white flex items-center justify-center space-x-1.5 transition-all border border-transparent">
+                            <i data-lucide="target" class="w-3.5 h-3.5 text-slate-400"></i>
+                            <span>Hasta N° Objetivo</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Número Inicial</label>
+                            <input type="number" id="input-start-num" value="1" min="0"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div id="field-total-tickets">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Total a Generar</label>
+                            <input type="number" id="input-total-tickets" value="100" min="1" max="500"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div id="field-end-num" class="hidden">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Número Final (Objetivo)</label>
+                            <input type="number" id="input-end-num" value="100" min="1" max="100000"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div id="num-sequence-info"
+                        class="text-[11px] text-emerald-300 bg-emerald-950/30 p-2.5 rounded-lg border border-emerald-500/30 flex items-center justify-between">
+                        <span id="num-sequence-text">Se generarán 100 boletos: del N° 0001 al N° 0100</span>
+                    </div>
+
+                    <!-- BOTÓN ACCIÓN RÁPIDA: COMPLETAR PÁGINA -->
+                    <button type="button" onclick="fillCurrentSheet()" id="btn-fill-sheet"
+                        class="hidden w-full py-2 px-3 bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-300 rounded-xl flex items-center justify-between text-xs font-semibold shadow-sm transition-all">
+                        <div class="flex items-center space-x-2 truncate pr-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                            <span id="fill-sheet-desc" class="truncate">¡Quedan 8 espacios en la última hoja!</span>
+                        </div>
+                        <span id="fill-sheet-action" class="bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-lg text-[10px] hover:scale-105 transition-transform shrink-0">✨ Completar (+8)</span>
+                    </button>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Dígitos en el Número</label>
+                        <select id="input-digits"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                            <option value="3">3 Dígitos (ej. N° 001)</option>
+                            <option value="4" selected>4 Dígitos (ej. N° 0001)</option>
+                            <option value="5">5 Dígitos (ej. N° 00001)</option>
+                            <option value="6">6 Dígitos (ej. N° 000001)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ACCORDION 4: IMAGEN / LOGO & DISEÑO -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+                    <div
+                        class="flex items-center space-x-2 text-emerald-400 font-semibold text-sm border-b border-slate-800 pb-2.5">
+                        <i data-lucide="image" class="w-4 h-4"></i>
+                        <span>4. Imagen y Color del Boleto</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Imagen / Logo en Medio</label>
+                        <div class="relative border-2 border-dashed border-slate-800 hover:border-emerald-500/50 rounded-xl p-3 text-center transition-colors cursor-pointer bg-slate-950/50"
+                            onclick="document.getElementById('input-image').click()">
+                            <input type="file" id="input-image" accept="image/*" class="hidden">
+                            <div id="image-preview-wrapper"
+                                class="flex flex-col items-center justify-center space-y-1 py-2">
+                                <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400"></i>
+                                <span class="text-xs text-slate-300 font-medium">Subir Imagen o Logo</span>
+                                <span class="text-[10px] text-slate-500">PNG, JPG o WebP</span>
+                            </div>
+                            <img id="logo-preview-thumb" class="hidden h-16 mx-auto rounded object-contain mb-1">
+                            <button id="btn-remove-logo"
+                                class="hidden text-[11px] text-red-400 hover:text-red-300 mt-1">Eliminar imagen</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Color de Acento del Boleto</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="setTheme('emerald')" data-theme="emerald"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-950/50 text-emerald-300 shadow-lg shadow-emerald-500/10 font-bold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 shadow-sm">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-slate-950 stroke-[3] transition-transform duration-200 scale-100 theme-check"></i>
+                                </span>
+                                <span class="text-xs truncate">Verde</span>
+                            </button>
+                            <button type="button" onclick="setTheme('blue')" data-theme="blue"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 hover:bg-blue-950/20 hover:border-blue-500/50 text-slate-300 hover:text-blue-300 font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center shrink-0 shadow-sm">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-white stroke-[3] transition-transform duration-200 scale-0 theme-check"></i>
+                                </span>
+                                <span class="text-xs truncate">Azul</span>
+                            </button>
+                            <button type="button" onclick="setTheme('rose')" data-theme="rose"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 hover:bg-rose-950/20 hover:border-rose-500/50 text-slate-300 hover:text-rose-300 font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-rose-500 flex items-center justify-center shrink-0 shadow-sm">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-white stroke-[3] transition-transform duration-200 scale-0 theme-check"></i>
+                                </span>
+                                <span class="text-xs truncate">Rosa</span>
+                            </button>
+                            <button type="button" onclick="setTheme('amber')" data-theme="amber"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 hover:bg-amber-950/20 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center shrink-0 shadow-sm">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-slate-950 stroke-[3] transition-transform duration-200 scale-0 theme-check"></i>
+                                </span>
+                                <span class="text-xs truncate">Amarillo</span>
+                            </button>
+                            <button type="button" onclick="setTheme('slate')" data-theme="slate"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 hover:bg-slate-800/60 hover:border-slate-600 text-slate-300 hover:text-white font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center shrink-0 shadow-sm">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-white stroke-[3] transition-transform duration-200 scale-0 theme-check"></i>
+                                </span>
+                                <span class="text-xs truncate">Gris</span>
+                            </button>
+                            <button type="button" onclick="setTheme('custom')" data-theme="custom"
+                                class="theme-btn flex items-center space-x-2.5 p-2.5 rounded-xl border border-slate-800 bg-slate-950/80 hover:bg-slate-800/60 text-slate-300 hover:text-white font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-left relative overflow-hidden">
+                                <div class="w-6 h-6 rounded-full shrink-0 shadow-sm relative overflow-hidden flex items-center justify-center border border-white/20" id="custom-color-circle" style="background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);">
+                                    <input type="color" id="input-custom-color" value="#8b5cf6"
+                                        onchange="onCustomColorChange(event)" onclick="event.stopPropagation();"
+                                        class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                                    <i data-lucide="check"
+                                        class="w-3.5 h-3.5 text-white stroke-[3] transition-transform duration-200 scale-0 theme-check pointer-events-none z-10"></i>
+                                </div>
+                                <span class="text-xs truncate flex-1">Personalizado</span>
+                                <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- LIVE PREVIEW AREA -->
+        <section class="flex-1 bg-slate-950 overflow-y-auto p-4 md:p-8 flex flex-col items-center relative w-full overflow-x-hidden">
+            <!-- PREVIEW BAR -->
+            <div
+                class="no-print w-full max-w-5xl mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 px-4 py-2.5 rounded-xl shadow-lg sticky top-6 z-40">
+                <div class="flex items-center space-x-3 text-sm text-slate-300">
+                    <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Vista Previa en Tiempo Real</span>
+                    <span id="page-count-badge"
+                        class="ml-2 text-xs bg-slate-800 text-emerald-400 font-bold px-2.5 py-1 rounded-md border border-slate-700">1
+                        Página(s)</span>
+                </div>
+                <div class="flex items-center space-x-4 text-xs text-slate-400">
+                    <span id="render-progress-badge" class="hidden bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-md font-bold animate-pulse">
+                        ⚡ Generando...
+                    </span>
+                    <button type="button" onclick="fillCurrentSheet()" id="preview-btn-fill" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-md text-xs flex items-center space-x-1 shadow-md transition-all">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span id="preview-fill-text">Completar Hoja (+8)</span>
+                    </button>
+                    <span>Tickets por hoja: <strong id="tickets-per-sheet" class="text-white">10</strong></span>
+                    <span>•</span>
+                    <span>Papel: <strong id="paper-size-label" class="text-white">Carta (Letter)</strong></span>
+                </div>
+            </div>
+
+            <!-- PRINTABLE SHEETS CONTAINER -->
+            <div id="printable-area" class="print-area w-full flex flex-col items-center space-y-10 pb-20 overflow-x-auto shrink-0">
+                <!-- Pages injected here via Javascript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE PROYECTOS GUARDADOS -->
+    <div id="projects-modal"
+        class="no-print fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh] scale-95 transition-transform duration-300"
+            id="projects-modal-card">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="folder-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-white">Mis Talonarios y Rifas Guardadas</h3>
+                        <p class="text-xs text-slate-400">Gestión de proyectos almacenados en tu navegador</p>
+                    </div>
+                </div>
+                <button onclick="closeProjectsModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-4" id="saved-projects-list">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div
+                class="p-4 border-t border-slate-800 bg-slate-950/50 flex justify-between items-center text-xs text-slate-400">
+                <span>Los datos se guardan de forma privada en el almacenamiento local</span>
+                <button onclick="closeProjectsModal()"
+                    class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl transition-colors">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-notification"
+        class="no-print fixed bottom-6 right-6 z-50 bg-slate-900 border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+            <h4 id="toast-title" class="text-xs font-bold text-white">¡Guardado con éxito!</h4>
+            <p id="toast-msg" class="text-[11px] text-slate-300">El talonario se ha guardado en tus proyectos.</p>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+
+</html>

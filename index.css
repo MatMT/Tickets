@@ -1,0 +1,83 @@
+/* Estilos críticos para impresión multipágina sin desbordamientos */
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-sizing: border-box !important;
+    }
+    html, body, main, section, #printable-area, .print-area {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: white !important;
+        background-color: white !important;
+        color: black !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+    }
+    body {
+        display: block !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    #printable-area, .print-area {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    #printable-area > * {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .page-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        /* La altura exacta y segura es controlada por JS en estilo en línea para evitar que corte filas */
+        page-break-after: always !important;
+        break-after: page !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        border: none !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+    }
+    .page-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+    .ticket-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        overflow: hidden !important;
+    }
+}
+
+/* Custom scrollbar para pantalla */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Asegurar que las hojas de papel nunca se encojan en pantalla ni impresión */
+.page-sheet {
+    flex-shrink: 0 !important;
+}
